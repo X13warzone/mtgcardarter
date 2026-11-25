@@ -312,6 +312,15 @@ def url_to_image(url):
     return None
 
 
+def save_as_pdf(imgs, pdf_file_name):
+    # Source - https://stackoverflow.com/a/47283224
+    # Posted by ilovecomputer, modified by community. See post 'Timeline' for change history
+    # Retrieved 2026-11-24, License - CC BY-SA 4.0
+    imgs[0].save(
+        pdf_file_name, "PDF", resolution=100.0, save_all=True, append_images=imgs[1:]
+    )
+
+
 def save_to_page(imgs):
     """
     Reads in a string array of image urls, and saves it to a printable image file.
@@ -320,6 +329,8 @@ def save_to_page(imgs):
     :return: void
     """
     print(f"Saving: {len(imgs)} images received.")
+
+    out_imgs = []
 
     if PAGE_INCLUDE_EDGE_MARGIN:
         w = round(A4_SIZE_MM[0] * _px_per_mm)
@@ -379,6 +390,7 @@ def save_to_page(imgs):
                     sheet_count += 1
                     file_path = OUT_DIR + "\\" + f"print_sheet{sheet_count}.png"
                 if not os.path.isfile(file_path):
+                    out_imgs.append(final_image)
                     final_image.save(file_path, "PNG")
                     sheet_count += 1
                     y = reset_top
@@ -392,7 +404,15 @@ def save_to_page(imgs):
             sheet_count += 1
             file_path = OUT_DIR + "\\" + f"print_sheet{sheet_count}.png"
         if not os.path.isfile(file_path):
+            out_imgs.append(final_image)
             final_image.save(file_path, "PNG")
+
+    file_path = OUT_DIR + "\\" + "mtgcardarted.pdf"
+    pdf_i = 1
+    while os.path.isfile(file_path):
+        file_path = OUT_DIR + "\\" + f"mtgcardarted ({pdf_i}).pdf"
+        pdf_i += 1
+    save_as_pdf(out_imgs, file_path)
 
 
 def queue_cards_to_save(cards):
